@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Item - FridgeBuddy</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+    <h2>Add New Fridge Item</h2>
+    <form method="POST">
+        <input type="text" name="name" placeholder="Item Name" required>
+        <input type="number" name="quantity" placeholder="Quantity" required>
+        <input type="date" name="expiry" required>
+        <button type="submit">Add Item</button>
+    </form>
+    <a href="/">← Back</a>
+</div>
+</body>
+</html>

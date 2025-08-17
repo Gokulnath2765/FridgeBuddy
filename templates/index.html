@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FridgeBuddy</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🥶 FridgeBuddy</h1>
+            <input type="text" id="searchInput" onkeyup="filterItems()" placeholder="🔍 Search items..." class="search-box">
+        </header>
+
+        <!-- Alert for expiring items -->
+        {% for item in items %}
+            {% if (item.expiry_date - today).days <= 3 %}
+                <div class="alert">
+                    ⚠️ <strong>{{ item.name }}</strong> ({{ item.category }}) expires in {{ (item.expiry_date - today).days }} day(s)!
+                </div>
+            {% endif %}
+        {% endfor %}
+
+        <!-- Inventory Table -->
+        <div class="table-wrapper">
+            <table id="itemTable">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Category</th>
+                        <th>Expiry</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td>{{ item.name }}</td>
+                            <td>{{ item.category }}</td>
+                            <td class="{% if item.expiry_date <= today %}expired{% elif (item.expiry_date - today).days <= 3 %}expiring{% endif %}">
+                                {{ item.expiry_date }}
+                            </td>
+                            <td><a href="{{ url_for('delete_item', item_id=item.id) }}" class="delete-btn">❌</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Add Item Form -->
+        <form action="{{ url_for('add_item') }}" method="POST" class="add-form">
+            <input type="text" name="name" placeholder="Item name" required>
+            <input type="text" name="category" placeholder="Category" required>
+            <input type="date" name="expiry_date" required>
+            <button type="submit">➕ Add Item</button>
+        </form>
+
+        <a href="{{ url_for('show_stats') }}" class="stats-btn">📊 View Stats</a>
+    </div>
+
+    <script>
+        function filterItems() {
+            const input = document.getElementById("searchInput");
+            const filter = input.value.toLowerCase();
+            const rows = document.querySelectorAll("#itemTable tbody tr");
+
+            rows.forEach(row => {
+                const name = row.cells[0].textContent.toLowerCase();
+                const category = row.cells[1].textContent.toLowerCase();
+                row.style.display = (name.includes(filter) || category.includes(filter)) ? "" : "none";
+            });
+        }
+    </script>
+</body>
+</html>
